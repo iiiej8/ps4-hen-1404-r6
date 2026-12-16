@@ -7,16 +7,15 @@
 <img src="https://img.shields.io/badge/version-14.04-ff2b3d?style=for-the-badge&labelColor=170208"/>
 <img src="https://img.shields.io/badge/platform-Web%20%2F%20JS-ff2b3d?style=for-the-badge&labelColor=170208"/>
 <img src="https://img.shields.io/badge/theme-red%20%2F%20black-ff2b3d?style=for-the-badge&labelColor=170208"/>
-<img src="https://img.shields.io/badge/license-MIT-ff2b3d?style=for-the-badge&labelColor=170208"/>
+<img src="https://img.shields.io/badge/by-r6-ff2b3d?style=for-the-badge&labelColor=170208"/>
 
 <br/><br/>
 
-**A red-on-black web console build. Falling star field. Live stage rail.**
+**A red-on-black web console build.**
+**Falling star field. Live stage rail.**
 **Built by r6 — loud, sharp, and on the bench.**
 
 <br/>
-
-<img src="https://raw.githubusercontent.com/r6/R1D/main/assets/preview.png" alt="R1D preview" width="720"/>
 
 </div>
 
@@ -26,7 +25,7 @@
 
 - [What is R1D](#what-is-r1d)
 - [Features](#features)
-- [Screenshots](#screenshots)
+- [Visuals](#visuals)
 - [File Layout](#file-layout)
 - [Install / Run](#install--run)
 - [How It Works](#how-it-works)
@@ -65,28 +64,42 @@
 
 ---
 
-## Screenshots
+## Visuals
 
-### Landing — R1D hero
+### Screen flow
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/r6/R1D/main/assets/shot-hero.png" alt="R1D hero screen" width="720"/>
-</p>
-
-### Stage rail — running
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/r6/R1D/main/assets/shot-running.png" alt="R1D stage rail running" width="720"/>
-</p>
-
-### Done state
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/r6/R1D/main/assets/shot-done.png" alt="R1D done state" width="720"/>
-</p>
-
-> Drop your own PNGs into `assets/` and the badges above will pick them up.
-
----
-
-## File Layout
+```text
+┌──────────────────────────────────────────┐
+│              R1D                         │
+│              by r6                       │
+│                                          │
+│        ┌──────────────────────┐          │
+│        │        WAIT          │          │
+│        └──────────────────────┘          │
+│        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          │
+│         stage rail                       │
+└──────────────────────────────────────────┘
+              │  /jbstat page_alive
+              ▼
+┌──────────────────────────────────────────┐
+│        ┌──────────────────────┐          │
+│        │         JB           │          │
+│        └──────────────────────┘          │
+│        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          │
+└──────────────────────────────────────────┘
+              │  click → /jb
+              ▼
+┌──────────────────────────────────────────┐
+│        ┌──────────────────────┐          │
+│        │      RUN 3/7         │          │
+│        └──────────────────────┘          │
+│        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░          │
+└──────────────────────────────────────────┘
+              │  /jbstat done
+              ▼
+┌──────────────────────────────────────────┐
+│        ┌──────────────────────┐          │
+│        │        DONE          │          │
+│        └──────────────────────┘          │
+│        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓          │
+└──────────────────────────────────────────┘
