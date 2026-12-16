@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>R1D by r6</title>
+<style>
+  *{-webkit-box-sizing:border-box;box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#080406;color:#f3e8ea;
+    font:18px/1.55 Arial,sans-serif;-webkit-user-select:none;user-select:none}
+  #state,#out{display:none!important}
+  #stars{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+  main{position:relative;z-index:1;height:100%;display:-webkit-box;display:-webkit-flex;display:flex;
+    -webkit-box-orient:vertical;-webkit-flex-direction:column;flex-direction:column;
+    -webkit-box-pack:center;-webkit-justify-content:center;justify-content:center;
+    -webkit-box-align:center;-webkit-align-items:center;align-items:center;padding:20px;
+    background:-webkit-radial-gradient(circle at 50% 0%,#1a0508 0%,#080406 70%);
+    background:radial-gradient(circle at 50% 0%,#1a0508 0%,#080406 70%)}
+  h1{margin:0;font-size:38px;letter-spacing:6px;font-weight:900;
+    color:#ff2b3d;text-shadow:0 0 12px rgba(255,43,61,.75),0 0 34px rgba(255,43,61,.35)}
+  #by{margin-top:10px;font-size:14px;letter-spacing:4px;color:#8f6b72;text-transform:uppercase}
+  #gobtn{margin-top:30px;width:70vw;max-width:420px;padding:28px 12px;
+    border:1px solid #7a1a24;border-radius:14px;background:#170208;
+    color:#ff2b3d;font-size:42px;font-weight:900;letter-spacing:3px;
+    box-shadow:0 0 18px rgba(255,43,61,.35),inset 0 0 24px rgba(255,43,61,.12)}
+  #gobtn:focus{outline:3px solid #ff2b3d}
+  #gobtn[disabled]{color:#6b4a50;border-color:#3a1218;box-shadow:none}
+  #gobtn.done{color:#ff5a6a;border-color:#b3202e;box-shadow:0 0 18px rgba(255,43,61,.5)}
+  #gobtn.bad{color:#ff2b3d;border-color:#5a0e16;background:#1f0308}
+  #rail{width:70vw;max-width:420px;height:5px;margin-top:22px;background:#2a0a0f;
+    border-radius:3px;overflow:hidden}
+  #fill{height:100%;width:0;background:#ff2b3d;-webkit-transition:width .3s;transition:width .3s;
+    box-shadow:0 0 10px #ff2b3d}
+  #fill.done{background:#ff5a6a} #fill.bad{background:#7a1a24}
+  #gostat{margin-top:14px;min-height:22px;color:#8f6b72;
+    font:13px/1.5 Consolas,monospace;direction:ltr;text-align:center}
+  #gostat.ok{color:#ff5a6a} #gostat.bad{color:#ff2b3d}
+  @media (prefers-reduced-motion: reduce){#stars{display:none}}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<div id="state"></div><div id="out"></div>
+<main>
+  <h1>R1D</h1>
+  <div id="by">by r6</div>
+  <button id="gobtn" disabled>WAIT</button>
+  <div id="rail"><div id="fill"></div></div>
+  <div id="gostat"></div>
+</main>
+
+<script>
+(function(){
+  var c=document.getElementById("stars");
+  if(!c||!c.getContext)return;
+  if(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  var x=c.getContext("2d"),w=0,h=0,dpr=1,stars=[],last=0;
+  function size(){
+    dpr=Math.min(window.devicePixelRatio||1,2);
+    w=window.innerWidth;h=window.innerHeight;
+    c.width=w*dpr;c.height=h*dpr;x.setTransform(dpr,0,0,dpr,0,0);
+  }
+  function seed(){
+    var n=Math.round(Math.min(160,Math.max(50,w*h/9000))),i,s;
+    stars=[];
+    for(i=0;i<n;i++){
+      s={
+        x:Math.random()*w,
+        y:Math.random()*h,
+        r:.7+Math.random()*1.8,
+        vy:18+Math.random()*46,
+        vx:-6-Math.random()*10,
+        a:.25+Math.random()*.65,
+        t:Math.random()*6.283
+      };
+      stars.push(s);
+    }
+  }
+  function star(s,time){
+    var p=s.r*3.1,tw=.72+.28*Math.sin(time*1.6+s.t);
+    x.beginPath();
+    x.moveTo(s.x,s.y-p*1.35);
+    x.lineTo(s.x+p*.42,s.y-p*.42);
+    x.lineTo(s.x+p*1.35,s.y);
+    x.lineTo(s.x+p*.42,s.y+p*.42);
+    x.lineTo(s.x,s.y+p*1.35);
+    x.lineTo(s.x-p*.42,s.y+p*.42);
+    x.lineTo(s.x-p*1.35,s.y);
+    x.lineTo(s.x-p*.42,s.y-p*.42);
+    x.closePath();
+    x.fillStyle="rgba(255,43,61,"+(s.a*tw).toFixed(3)+")";
+    x.shadowColor="rgba(255,43,61,.9)";
+    x.shadowBlur=s.r*5;
+    x.fill();
+  }
+  function frame(now){
+    var dt=last?Math.min((now-last)/1000,.05):.016,i,s,t=now/1000;
+    last=now;
+    x.clearRect(0,0,w,h);
+    x.shadowBlur=0;
+    for(i=0;i<stars.length;i++){
+      s=stars[i];
+      s.y+=s.vy*dt;
+      s.x+=s.vx*dt;
+      if(s.y-s.r*6>h){s.y=-s.r*6;s.x=Math.random()*w;}
+      if(s.x-s.r*6<-8){s.x=w+s.r*6;}
+      star(s,t);
+    }
+    requestAnimationFrame(frame);
+  }
+  function boot(){size();seed();requestAnimationFrame(frame);}
+  window.addEventListener("resize",function(){size();seed();});
+  boot();
+})();
+</script>
+
+<script>
+/* ES5 ONLY on purpose: this runs before anything else on the console.
+   ---------------------------------------------------------------------
+   THE ADDRESS BAR.
+   The bootstrap reads its settings out of location.search, and it is never
+   edited here, so they have to be in the URL when the module loads:
+     chain_afunix.js  repl, verbose, h1, primattempts
+     core.js          slots          <- 5000000 is MEASURED; 500000 gives
+                                        source-covered=false and ADDROF-FAIL
+   They are therefore pushed in with history.replaceState -- no navigation,
+   no second page load -- and taken straight back out again the moment the
+   console's own REPL is up. Waiting for the REPL is not a guess: it only
+   comes up after the whole primitive is built, so every one of those reads
+   is long past by then. (`auto` is NOT read by anything in the chain; the
+   old 14.02 page invented it for its own redirect, which is why there is no
+   redirect here at all.) */
+(function(){
+  var Q = "h1=1&repl=1&verbose=1&slots=5000000&primattempts=3";
+  var BARE = location.pathname;
+  function set(q){
+    try{ history.replaceState(null, "", q ? (BARE + "?" + q) : BARE); }catch(e){}
+  }
+  if(location.search.indexOf("slots=")<0) set(Q);
+  window.__cleanBar = function(){ set(""); };
+})();
+</script>
+
+<script>
+(function(){
+  var b=document.getElementById("gobtn"),s=document.getElementById("gostat"),
+      f=document.getElementById("fill"),armed=false,pressed=false;
+
+  function get(u,cb){
+    var x=new XMLHttpRequest();
+    x.open("GET",u+(u.indexOf("?")<0?"?":"&")+"_="+(+new Date()),true);
+    x.onreadystatechange=function(){
+      if(x.readyState!==4)return;
+      var j=null;try{j=JSON.parse(x.responseText);}catch(e){}
+      cb(x.status,j);
+    };
+    try{x.send(null);}catch(e){cb(0,null);}
+  }
+
+  /* ARMING. Not pressable until the console's own REPL is long-polling
+     GET /cmd -- that is what executes the stages, so arming on anything
+     else would queue work nothing is listening for. */
+  var waited=0,arm=setInterval(function(){
+    waited+=1000;
+    get("/jbstat",function(st,j){
+      if(j&&j.page_alive&&!armed&&!pressed){
+        armed=true;clearInterval(arm);
+        if(window.__cleanBar)window.__cleanBar();   /* settings are read; tidy up */
+        b.disabled=false;b.textContent="JB";s.textContent="";
+        try{b.focus();}catch(e){}
+      }
+    });
+    if(waited>240000&&!armed){
+      clearInterval(arm);b.className="bad";s.className="bad";
+      s.textContent="primitive did not come up - cold boot and reload";
+    }
+  },1000);
+
+  b.onclick=function(){
+    if(b.disabled||pressed)return;
+    pressed=true;b.disabled=true;b.textContent="RUN";
+    s.className="";s.textContent="";
+    get("/jb",function(st,j){
+      if(!j||!j.ok){
+        b.className="bad";s.className="bad";
+        s.textContent=(j&&j.why)||("http "+st);
+        return;
+      }
+      var poll=setInterval(function(){
+        get("/jbstat",function(st2,k){
+          if(!k)return;
+          var tot=k.total||7;
+          f.style.width=Math.round((k.step||0)/tot*100)+"%";
+          if(k.state==="running"){
+            b.textContent="RUN "+(k.step||0)+"/"+tot;
+            s.textContent=k.phase||"";
+          }else if(k.state==="done"){
+            clearInterval(poll);
+            f.className="done";f.style.width="100%";
+            b.className="done";b.textContent="DONE";
+            s.className="ok";s.textContent="";
+          }else if(k.state==="failed"){
+            clearInterval(poll);
+            f.className="bad";b.className="bad";b.textContent="STOP";
+            s.className="bad";s.textContent=k.err||"stopped";
+          }
+        });
+      },1000);
+    });
+  };
+})();
+</script>
+
+<script>
+(function(){
+  var m=document.createElement("script");m.type="module";
+  m.src="./chain_afunix.js?v=fw1404-jb2";document.body.appendChild(m);
+})();
+</script>
+</body>
+</html>
